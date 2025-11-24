@@ -15,8 +15,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     params.append("client_secret", process.env.SPOTIFY_CLIENT_SECRET!);
     params.append("grant_type", "authorization_code");
     params.append("code", code);
-    params.append("redirect_uri", redirect_uri); // <<< NAJWAŻNIEJSZA LINIJKA
+    params.append("redirect_uri", req.body.redirect_uri);
     params.append("code_verifier", code_verifier);
+
+    console.log("🔵 TOKEN EXCHANGE USING redirect_uri:", req.body.redirect_uri);
 
     const response = await fetch("https://accounts.spotify.com/api/token", {
       method: "POST",
