@@ -2,24 +2,26 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
-    console.log("🔎 ENV CHECK → CLIENT_ID:", process.env.SPOTIFY_CLIENT_ID);
-    console.log("🔎 ENV CHECK → CLIENT_SECRET:", process.env.SPOTIFY_CLIENT_SECRET ? "SET" : "MISSING");
-    console.log("🔎 ENV CHECK → REDIRECT_URI:", process.env.SPOTIFY_REDIRECT_URI);
+    const { code, code_verifier, redirect_uri } = req.body;
 
-    const { code, code_verifier } = req.body;
+    console.log("🔵 BACKEND received redirect_uri:", redirect_uri);
+
+    if (!redirect_uri) {
+      return res.status(400).json({ error: "Missing redirect_uri" });
+    }
 
     const params = new URLSearchParams();
     params.append("client_id", process.env.SPOTIFY_CLIENT_ID!);
     params.append("client_secret", process.env.SPOTIFY_CLIENT_SECRET!);
     params.append("grant_type", "authorization_code");
     params.append("code", code);
-    params.append("redirect_uri", process.env.SPOTIFY_REDIRECT_URI!);
+    params.append("redirect_uri", redirect_uri); // <<< NAJWAŻNIEJSZA LINIJKA
     params.append("code_verifier", code_verifier);
 
     const response = await fetch("https://accounts.spotify.com/api/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: params
+      body: params,
     });
 
     const data = await response.json();
